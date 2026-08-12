@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compás Viajero — Tu reserva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #14243f;
+    --navy-deep: #0c1830;
+    --cream: #eee3c8;
+    --paper: #f6efdd;
+    --gold: #b8863b;
+    --gold-light: #d9b571;
+    --stamp-red: #8a2e2e;
+    --stamp-green: #33502f;
+    --ink: #1f2a3d;
+    --line: rgba(20,36,63,0.18);
+    --shadow: 0 18px 40px rgba(12,24,48,0.18);
+    --radius: 4px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    margin:0 0 .4em;
+    color:var(--navy);
+    font-weight:600;
+  }
+  a{color:inherit;}
+  .mono{font-family:'Space Mono', monospace; letter-spacing:0.02em;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px;}
+
+  /* NAV */
+  header.site{
+    background:var(--navy);
+    color:var(--cream);
+    position:sticky; top:0; z-index:50;
+    border-bottom:2px solid var(--gold);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:1040px; margin:0 auto;
+  }
+  .brand{
+    font-family:'Fraunces', serif; font-weight:700; font-size:1.25rem;
+    color:var(--paper); letter-spacing:.01em; display:flex; align-items:center; gap:8px;
+  }
+  .brand svg{flex-shrink:0;}
+  nav ul{list-style:none; display:flex; gap:28px; margin:0; padding:0; font-size:.92rem;}
+  nav a{text-decoration:none; color:var(--cream); opacity:.85; transition:opacity .2s;}
+  nav a:hover{opacity:1;}
+
+  /* HERO */
+  .hero{
+    padding:80px 24px 60px;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(184,134,59,0.14), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(20,36,63,0.08), transparent 45%),
+      var(--cream);
+    text-align:center;
+  }
+  .hero .eyebrow{
+    font-family:'Space Mono', monospace; text-transform:uppercase; letter-spacing:.18em;
+    font-size:.72rem; color:var(--gold); margin-bottom:18px; display:block;
+  }
+  .hero h1{font-size:clamp(2.1rem, 5vw, 3.1rem); max-width:720px; margin-left:auto; margin-right:auto;}
+  .hero p.lead{max-width:560px; margin:14px auto 40px; font-size:1.05rem; color:#3a4867;}
+
+  /* BOARDING PASS */
+  .pass{
+    max-width:640px; margin:0 auto;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    display:grid; grid-template-columns:1fr auto;
+    overflow:hidden;
+    text-align:left;
+  }
+  .pass-main{padding:30px 32px;}
+  .pass-stub{
+    background:var(--navy); color:var(--cream);
+    padding:30px 24px; display:flex; flex-direction:column; justify-content:space-between;
+    border-left:2px dashed var(--gold-light);
+    min-width:150px;
+  }
+  .pass-row{display:flex; justify-content:space-between; gap:24px; margin-bottom:18px;}
+  .pass-field{flex:1;}
+  .pass-field .label{
+    font-family:'Space Mono', monospace; font-size:.65rem; text-transform:uppercase;
+    letter-spacing:.12em; color:var(--gold); display:block; margin-bottom:4px;
+  }
+  .pass-field .value{font-family:'Space Mono', monospace; font-size:1rem; color:var(--navy);}
+  .redacted{
+    background:repeating-linear-gradient(45deg, var(--navy), var(--navy) 4px, #22345a 4px, #22345a 8px);
+    color:transparent; border-radius:2px; padding:2px 10px; display:inline-block;
+    user-select:none;
+  }
+  .pass-stub .value{font-size:1.4rem; font-family:'Fraunces', serif; font-weight:600;}
+  .pass-divider{grid-column:1/-1; border-top:1px dashed var(--line); margin:0 32px;}
+
+  .cta-row{margin-top:34px;}
+  .btn{
+    font-family:'Space Mono', monospace; font-size:.85rem;
+    background:var(--navy); color:var(--paper); border:none;
+    padding:14px 30px; border-radius:2px; cursor:pointer;
+    letter-spacing:.04em; transition:transform .15s, background .2s;
+    text-decoration:none; display:inline-block;
+  }
+  .btn:hover{background:var(--navy-deep); transform:translateY(-1px);}
+  .btn.gold{background:var(--gold); color:var(--navy-deep);}
+  .btn.gold:hover{background:var(--gold-light);}
+  .btn.ghost{background:transparent; border:1px solid var(--navy); color:var(--navy);}
+  .btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+
+  /* GENERIC SECTION */
+  section{padding:70px 24px;}
+  .section-head{text-align:center; max-width:600px; margin:0 auto 48px;}
+  .section-head .eyebrow{
+    font-family:'Space Mono', monospace; text-transform:uppercase; letter-spacing:.16em;
+    font-size:.7rem; color:var(--gold); display:block; margin-bottom:12px;
+  }
+  .section-head p{color:#3a4867;}
+
+  /* FAKE DESTINATIONS (decoy) */
+  .grid-decoy{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; max-width:920px; margin:0 auto;}
+  .decoy-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; box-shadow:0 6px 16px rgba(12,24,48,0.06);
+  }
+  .decoy-card .tag{font-family:'Space Mono',monospace; font-size:.68rem; color:var(--gold); text-transform:uppercase; letter-spacing:.1em;}
+  .decoy-card h3{font-size:1.1rem; margin:8px 0 6px;}
+  .decoy-card p{font-size:.9rem; color:#3a4867; margin:0;}
+
+  /* PASSPORT / GAME */
+  #juego{background:var(--navy); color:var(--paper);}
+  #juego .section-head p{color:#c7d0e2;}
+  #juego .section-head .eyebrow{color:var(--gold-light);}
+
+  .passport-board{
+    max-width:880px; margin:0 auto 50px;
+    display:flex; justify-content:center; gap:16px; flex-wrap:wrap;
+  }
+  .stamp-slot{
+    width:96px; height:96px; border:2px dashed rgba(238,227,200,0.35);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-size:2rem; font-weight:700;
+    color:rgba(238,227,200,0.25);
+    position:relative;
+    transition:transform .25s;
+  }
+  .stamp-slot.filled{
+    border-style:solid; border-color:var(--stamp-red);
+    color:var(--stamp-red);
+    background:rgba(138,46,46,0.08);
+    transform:rotate(-6deg) scale(1.05);
+    animation:stampin .4s ease;
+  }
+  .stamp-slot.filled:nth-child(even){transform:rotate(5deg) scale(1.05); border-color:var(--stamp-green); color:var(--stamp-green); background:rgba(51,80,47,0.1);}
+  @keyframes stampin{
+    0%{transform:scale(2.4) rotate(-20deg); opacity:0;}
+    60%{transform:scale(.9) rotate(-4deg); opacity:1;}
+    100%{transform:rotate(-6deg) scale(1.05);}
+  }
+
+  .quiz-card{
+    max-width:640px; margin:0 auto 22px;
+    background:rgba(238,227,200,0.06);
+    border:1px solid rgba(238,227,200,0.2);
+    border-radius:var(--radius);
+    padding:26px 28px;
+  }
+  .quiz-card.done{opacity:.5;}
+  .quiz-card .qnum{font-family:'Space Mono',monospace; font-size:.72rem; color:var(--gold-light); text-transform:uppercase; letter-spacing:.12em;}
+  .quiz-card h3{color:var(--paper); font-size:1.15rem; margin:8px 0 16px; font-weight:500;}
+  .quiz-card input[type=text]{
+    width:100%; padding:12px 14px; border-radius:2px; border:1px solid rgba(238,227,200,0.3);
+    background:rgba(0,0,0,0.15); color:var(--paper); font-family:'Work Sans',sans-serif; font-size:.95rem;
+    margin-bottom:12px;
+  }
+  .quiz-card input::placeholder{color:rgba(238,227,200,0.45);}
+  .quiz-actions{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .feedback{font-size:.85rem; margin-top:10px; font-family:'Space Mono',monospace;}
+  .feedback.ok{color:#9fd6a0;}
+  .feedback.err{color:#e69b9b;}
+  .hint-text{
+    margin-top:12px; font-size:.87rem; color:var(--gold-light);
+    border-left:2px solid var(--gold); padding-left:12px; display:none;
+  }
+  .hint-text.show{display:block;}
+  .hint-btn{
+    background:none; border:none; color:var(--gold-light); font-family:'Space Mono',monospace;
+    font-size:.78rem; cursor:pointer; text-decoration:underline; padding:0;
+  }
+
+  /* FINAL PUZZLE */
+  #final-puzzle{max-width:640px; margin:50px auto 0; text-align:center; display:none;}
+  #final-puzzle.show{display:block;}
+  #final-puzzle p.instructions{color:#c7d0e2; margin-bottom:20px;}
+  .letters-pool{display:flex; justify-content:center; gap:12px; margin-bottom:26px; flex-wrap:wrap;}
+  .letter-tile{
+    width:52px; height:52px; background:var(--paper); color:var(--navy);
+    border-radius:4px; display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:1.4rem; cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,0.25); transition:transform .15s, opacity .15s;
+    border:none;
+  }
+  .letter-tile:hover{transform:translateY(-3px);}
+  .letter-tile.used{opacity:.25; cursor:not-allowed; transform:none;}
+  .answer-slots{display:flex; justify-content:center; gap:10px; margin-bottom:22px;}
+  .answer-slot{
+    width:52px; height:52px; border-bottom:3px solid var(--gold-light);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:1.4rem; color:var(--paper);
+  }
+
+  /* REVEAL */
+  #reveal{display:none; text-align:center; padding:90px 24px; background:var(--navy); color:var(--paper); position:relative; overflow:hidden;}
+  #reveal.show{display:block;}
+  #reveal .eyebrow{font-family:'Space Mono',monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--gold-light); font-size:.75rem;}
+  #reveal h2{color:var(--paper); font-size:clamp(2.6rem,8vw,4.5rem); margin:14px 0;}
+  #reveal p{color:#c7d0e2; max-width:480px; margin:0 auto 30px;}
+  .confetti-piece{
+    position:absolute; top:-10px; width:8px; height:14px; opacity:.9;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    to{transform:translateY(110vh) rotate(540deg); opacity:0;}
+  }
+
+  /* ITINERARY placeholder */
+  #itinerario{background:var(--paper);}
+  .itin-box{
+    max-width:640px; margin:0 auto; text-align:center;
+    border:1px dashed var(--line); border-radius:var(--radius); padding:40px;
+    color:#3a4867;
+  }
+
+  footer{background:var(--navy-deep); color:rgba(238,227,200,0.6); text-align:center; padding:30px 24px; font-size:.82rem; font-family:'Space Mono',monospace;}
+
+  @media (max-width:600px){
+    .pass{grid-template-columns:1fr;}
+    .pass-stub{border-left:none; border-top:2px dashed var(--gold-light); flex-direction:row; justify-content:space-between; align-items:center;}
+    .pass-divider{margin:0 24px;}
+    nav ul{gap:16px; font-size:.82rem;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <nav>
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20" stroke="#d9b571" stroke-width="1.3"/></svg>
+      Compás Viajero
+    </div>
+    <ul>
+      <li><a href="#destinos">Destinos</a></li>
+      <li><a href="#juego">Tu reserva</a></li>
+      <li><a href="#itinerario">Itinerario</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Reserva confirmada · Localizador CV-2026</span>
+    <h1>Tu viaje sorpresa ya está en marcha</h1>
+    <p class="lead">Hemos preparado algo especial para ti. El destino está reservado, pagado y esperando — solo tienes que ganártelo.</p>
+
+    <div class="pass">
+      <div class="pass-main">
+        <div class="pass-row">
+          <div class="pass-field">
+            <span class="label">Pasajera</span>
+            <span class="value">VIAJERA</span>
+          </div>
+          <div class="pass-field">
+            <span class="label">Origen</span>
+            <span class="value">MURCIA (RMU)</span>
+          </div>
+        </div>
+        <div class="pass-row">
+          <div class="pass-field">
+            <span class="label">Destino</span>
+            <span class="value redacted">████████</span>
+          </div>
+          <div class="pass-field">
+            <span class="label">Estado</span>
+            <span class="value">POR DESVELAR</span>
+          </div>
+        </div>
+      </div>
+      <div class="pass-divider"></div>
+      <div class="pass-stub">
+        <div>
+          <span class="label">Puerta</span>
+          <span class="value">??</span>
+        </div>
+        <div class="cta-row">
+          <a href="#juego" class="btn gold">Desvela tu destino</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="destinos">
+  <div class="section-head">
+    <span class="eyebrow">Mientras tanto</span>
+    <h2>Algunos de nuestros destinos</h2>
+    <p>Por si te preguntas si somos una agencia de verdad — aquí tienes parte de nuestro catálogo. (Tu destino no es ninguno de estos.)</p>
+  </div>
+  <div class="grid-decoy wrap">
+    <div class="decoy-card"><span class="tag">Costa</span><h3>Ámalfi, Italia</h3><p>Acantilados, limoneros y pueblos de colores sobre el mar.</p></div>
+    <div class="decoy-card"><span class="tag">Ciudad</span><h3>Lisboa, Portugal</h3><p>Tranvías amarillos, azulejos y fado al atardecer.</p></div>
+    <div class="decoy-card"><span class="tag">Naturaleza</span><h3>Fiordos, Noruega</h3><p>Agua turquesa entre montañas imposibles.</p></div>
+    <div class="decoy-card"><span class="tag">Ciudad</span><h3>Praga, Chequia</h3><p>Torres góticas y puentes con vistas al río Moldava.</p></div>
+  </div>
+</section>
+
+<section id="juego">
+  <div class="section-head">
+    <span class="eyebrow">Requisito de embarque</span>
+    <h2>Completa tu pasaporte</h2>
+    <p>Responde a las 5 preguntas para conseguir tus sellos. Cuando el pasaporte esté completo, el destino se revelará solo.</p>
+  </div>
+
+  <div class="passport-board" id="passport-board">
+    <div class="stamp-slot" data-slot="0">?</div>
+    <div class="stamp-slot" data-slot="1">?</div>
+    <div class="stamp-slot" data-slot="2">?</div>
+    <div class="stamp-slot" data-slot="3">?</div>
+    <div class="stamp-slot" data-slot="4">?</div>
+  </div>
+
+  <div id="quiz-container" class="wrap"></div>
+
+  <div id="final-puzzle">
+    <p class="instructions">Has conseguido los 5 sellos. Ordena las letras para completar el destino:</p>
+    <div class="answer-slots" id="answer-slots"></div>
+    <div class="letters-pool" id="letters-pool"></div>
+    <button class="btn ghost" id="reset-letters" style="color:var(--paper); border-color:var(--gold-light);">Empezar de nuevo</button>
+  </div>
+</section>
+
+<section id="reveal">
+  <div id="confetti-holder"></div>
+  <span class="eyebrow">Destino confirmado</span>
+  <h2 id="reveal-word">VIENA</h2>
+  <p>Nos vamos a Viena. Cafés centenarios, palacios imperiales y una noria que lleva un siglo dando vueltas te esperan.</p>
+  <a href="#itinerario" class="btn gold">Ver itinerario</a>
+</section>
+
+<section id="itinerario">
+  <div class="section-head">
+    <span class="eyebrow">Próximamente</span>
+    <h2>Itinerario del viaje</h2>
+  </div>
+  <div class="itin-box">
+    Aquí iré añadiendo vuelos, alojamiento y planes a medida que los vaya confirmando. ¡Vuelve pronto!
+  </div>
+</section>
+
+<footer>Compás Viajero — esta agencia solo existe para ti.</footer>
+
+<script>
+(function(){
+  const questions = [
+    {
+      letter: "V",
+      q: "Cada 1 de enero, millones de personas ven por televisión un concierto muy especial en el que los músicos llevan flores en los instrumentos de cuerda. ¿Qué instrumento lidera esa orquesta?",
+      hint: "Es el instrumento estrella de una familia entera dedicada a componer valses.",
+      answers: ["violin"]
+    },
+    {
+      letter: "I",
+      q: "Durante siglos, una sola familia gobernó medio continente casando a sus hijos con media Europa en vez de conquistarla con ejércitos. ¿Cómo se llama ese tipo de gobierno, más grande que un reino?",
+      hint: "No es un reino ni una república: es un territorio gobernado por alguien con corona y mucho poder sobre pueblos distintos.",
+      answers: ["imperio"]
+    },
+    {
+      letter: "E",
+      q: "Se casó con 16 años, odiaba la etiqueta de la corte, estaba obsesionada con su figura y su melena, y hoy sale en series y películas por su apodo cariñoso de tres letras. ¿Qué título de la realeza tenía esta mujer?",
+      hint: "Su nombre real era Elisabeth, pero todos la llamaban por un diminutivo.",
+      answers: ["emperatriz"]
+    },
+    {
+      letter: "N",
+      q: "Salgo en una película en blanco y negro de 1949 sobre un vendedor turbio en una ciudad dividida tras la guerra. Desde lo alto de mí, un personaje dice que la vida humana vale muy poco. ¿Qué atracción de feria, redonda y muy alta, soy?",
+      hint: "Te subes en una cabina y das una vuelta completa muy despacio, viendo toda la ciudad desde arriba.",
+      answers: ["noria"]
+    },
+    {
+      letter: "A",
+      q: "En el siglo XIX tiraron abajo una muralla medieval y construyeron en su lugar un bulevar que rodea por completo el centro histórico. Si tradujeras del alemán el nombre de esta calle, ¿qué forma geométrica encontrarías?",
+      hint: "Es la misma forma que tiene la joya que alguien te regala al pedirte matrimonio.",
+      answers: ["anillo"]
+    }
+  ];
+
+  const TARGET = "VIENA";
+  let solved = new Array(questions.length).fill(false);
+
+  function normalize(str){
+    return str.toLowerCase().trim()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  const quizContainer = document.getElementById('quiz-container');
+
+  questions.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.id = 'quiz-' + idx;
+    card.innerHTML = `
+      <span class="qnum">Sello ${idx + 1} de ${questions.length}</span>
+      <h3>${item.q}</h3>
+      <input type="text" placeholder="Escribe tu respuesta..." id="input-${idx}">
+      <div class="quiz-actions">
+        <button class="btn" data-idx="${idx}" data-action="check">Comprobar</button>
+        <button class="hint-btn" data-idx="${idx}">💡 Necesito una pista</button>
+      </div>
+      <div class="hint-text" id="hint-${idx}">${item.hint}</div>
+      <div class="feedback" id="feedback-${idx}"></div>
+    `;
+    quizContainer.appendChild(card);
+  });
+
+  quizContainer.addEventListener('click', (e) => {
+    const target = e.target;
+    if (target.dataset.action === 'check') {
+      const idx = parseInt(target.dataset.idx, 10);
+      checkAnswer(idx);
+    } else if (target.classList.contains('hint-btn')) {
+      const idx = parseInt(target.dataset.idx, 10);
+      document.getElementById('hint-' + idx).classList.toggle('show');
+    }
+  });
+
+  quizContainer.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') {
+      const idx = parseInt(e.target.id.split('-')[1], 10);
+      checkAnswer(idx);
+    }
+  });
+
+  function checkAnswer(idx){
+    if (solved[idx]) return;
+    const input = document.getElementById('input-' + idx);
+    const feedback = document.getElementById('feedback-' + idx);
+    const val = normalize(input.value);
+    const item = questions[idx];
+    const correct = item.answers.some(a => normalize(a) === val);
+
+    if (correct) {
+      solved[idx] = true;
+      feedback.textContent = "¡Correcto! Sello conseguido.";
+      feedback.className = "feedback ok";
+      input.disabled = true;
+      document.getElementById('quiz-' + idx).classList.add('done');
+      fillStamp(idx, item.letter);
+      checkAllSolved();
+    } else {
+      feedback.textContent = "No es eso. Prueba otra vez o pide una pista.";
+      feedback.className = "feedback err";
+    }
+  }
+
+  function fillStamp(idx, letter){
+    const slot = document.querySelector('.stamp-slot[data-slot="' + idx + '"]');
+    slot.textContent = letter;
+    slot.classList.add('filled');
+  }
+
+  function checkAllSolved(){
+    if (solved.every(Boolean)) {
+      setTimeout(setupFinalPuzzle, 500);
+    }
+  }
+
+  function setupFinalPuzzle(){
+    const panel = document.getElementById('final-puzzle');
+    panel.classList.add('show');
+    panel.scrollIntoView({behavior:'smooth', block:'center'});
+    buildPuzzle();
+  }
+
+  let placed = [];
+  function buildPuzzle(){
+    const letters = TARGET.split('');
+    const shuffled = [...letters].sort(() => Math.random() - 0.5);
+    placed = new Array(letters.length).fill(null);
+
+    const slotsEl = document.getElementById('answer-slots');
+    slotsEl.innerHTML = '';
+    letters.forEach((_, i) => {
+      const s = document.createElement('div');
+      s.className = 'answer-slot';
+      s.dataset.slot = i;
+      slotsEl.appendChild(s);
+    });
+
+    const poolEl = document.getElementById('letters-pool');
+    poolEl.innerHTML = '';
+    shuffled.forEach((ch, i) => {
+      const t = document.createElement('button');
+      t.className = 'letter-tile';
+      t.textContent = ch;
+      t.dataset.tileId = i;
+      t.dataset.letter = ch;
+      poolEl.appendChild(t);
+    });
+
+    poolEl.onclick = (e) => {
+      const tile = e.target.closest('.letter-tile');
+      if (!tile || tile.classList.contains('used')) return;
+      const nextSlotIndex = placed.findIndex(p => p === null);
+      if (nextSlotIndex === -1) return;
+      placed[nextSlotIndex] = tile.dataset.letter;
+      tile.classList.add('used');
+      const slotEl = slotsEl.querySelector('[data-slot="' + nextSlotIndex + '"]');
+      slotEl.textContent = tile.dataset.letter;
+
+      if (placed.every(p => p !== null)) {
+        const word = placed.join('');
+        if (word === TARGET) {
+          setTimeout(triggerReveal, 400);
+        } else {
+          setTimeout(() => {
+            alert('Casi... esas letras no forman el destino. Inténtalo de nuevo.');
+            buildPuzzle();
+          }, 300);
+        }
+      }
+    };
+  }
+
+  document.getElementById('reset-letters').addEventListener('click', buildPuzzle);
+
+  function triggerReveal(){
+    const reveal = document.getElementById('reveal');
+    reveal.classList.add('show');
+    reveal.scrollIntoView({behavior:'smooth', block:'start'});
+    launchConfetti();
+  }
+
+  function launchConfetti(){
+    const holder = document.getElementById('confetti-holder');
+    const colors = ['#d9b571', '#eee3c8', '#8a2e2e', '#33502f'];
+    for (let i = 0; i < 60; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+      piece.style.animationDelay = (Math.random() * 1.2) + 's';
+      holder.appendChild(piece);
+      setTimeout(() => piece.remove(), 5000);
+    }
+  }
+})();
+</script>
+
+</body>
+</html>
